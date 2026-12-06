@@ -14,9 +14,9 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="28dp"
-        android:backgroundTint="#FFFFFF"
-        android:text="Sembunyikan Foto Di Sekitar"
-        android:textColor="#111111"
+        android:backgroundTint="#0223DC"
+        android:text="Hide Memory"
+        android:textColor="#9DF6F6"
         android:textStyle="bold" />
 
 </FrameLayout>

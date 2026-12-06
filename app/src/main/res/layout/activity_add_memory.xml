@@ -2,40 +2,56 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp">
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingTop="16dp"
+    android:background="#F0EFD8"
+    android:paddingBottom="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <ImageView
-            android:id="@+id/ivPreview"
+        <com.google.android.material.card.MaterialCardView
+            xmlns:app="http://schemas.android.com/apk/res-auto"
             android:layout_width="match_parent"
             android:layout_height="200dp"
-            android:background="#E0E0E0"
-            android:scaleType="centerCrop" />
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp">
+
+            <ImageView
+                android:id="@+id/ivPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#E0E0E0"
+                android:scaleType="centerCrop"
+                android:contentDescription="Preview foto" />
+
+        </com.google.android.material.card.MaterialCardView>
 
         <Button
             android:id="@+id/btnPickPhoto"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Pilih Foto dari Galeri" />
+            android:backgroundTint="#CBEAF5"
+            android:textColor="#0223DC "
+            android:text="Add from Gallery" />
 
         <EditText
             android:id="@+id/etTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="Nama Tempat (misal: Bukit Klangon)" />
+            android:hint="Place Name" />
 
         <EditText
             android:id="@+id/etLocation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="Wilayah / Kota (misal: Sleman, Yogyakarta)" />
+            android:hint="Region" />
 
         <Button
             android:id="@+id/btnPickDate"
@@ -43,13 +59,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Pilih Tanggal Kejadian (Hari Ini)" />
+            android:text="Choose Date" />
 
         <TextView
             android:id="@+id/tvCoords"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:layout_marginLeft="5dp"
             android:text="Koordinat: -7.7956, 110.3695"
             android:textSize="13sp" />
 
@@ -58,7 +75,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="Catatan singkat momen..."
+            android:hint="Notes"
             android:minLines="2" />
 
         <Button
@@ -66,6 +83,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Simpan Kenangan" />
+            android:backgroundTint="#D7F5CB"
+            android:textColor="#497537"
+            android:text="Save Memory" />
     </LinearLayout>
 </ScrollView>

@@ -141,7 +141,7 @@ class MemoryMapActivity : AppCompatActivity() {
             layer.setProperties(
                 visibility(if (isPhotoVisible) Property.VISIBLE else Property.NONE)
             )
-            button.text = if (isPhotoVisible) "Sembunyikan Foto Di Sekitar" else "Tampilkan Foto Di Sekitar"
+            button.text = if (isPhotoVisible) "Hide Memories" else "Show Memories"
         }
     }
 

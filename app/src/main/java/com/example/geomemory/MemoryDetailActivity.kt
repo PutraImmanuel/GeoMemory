@@ -61,7 +61,7 @@ class MemoryDetailActivity : AppCompatActivity() {
             lifecycleScope.launch(Dispatchers.IO) {
                 dao.deleteMemory(m)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@MemoryDetailActivity, "Dihapus", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MemoryDetailActivity, "Memory removed!", Toast.LENGTH_SHORT).show()
                     finish()
                 }
             }

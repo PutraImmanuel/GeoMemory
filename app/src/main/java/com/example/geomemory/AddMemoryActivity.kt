@@ -78,7 +78,7 @@ class AddMemoryActivity : AppCompatActivity() {
             val uriStr = selectedPhotoUri?.toString()
 
             if (title.isEmpty() || uriStr == null) {
-                Toast.makeText(this, "Pilih foto dan isi nama tempat dulu!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Choose photos & date!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -95,7 +95,7 @@ class AddMemoryActivity : AppCompatActivity() {
             lifecycleScope.launch(Dispatchers.IO) {
                 AppDatabase.getInstance(this@AddMemoryActivity).memoryDao().insertMemory(memory)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@AddMemoryActivity, "Kenangan tersimpan!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@AddMemoryActivity, "Memory added!", Toast.LENGTH_SHORT).show()
                     finish()
                 }
             }
