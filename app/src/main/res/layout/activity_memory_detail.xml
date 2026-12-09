@@ -68,7 +68,7 @@
             android:layout_marginTop="20dp"
             android:backgroundTint="#E9CBF5"
             android:textColor="#643775"
-            android:text="Navigate to Location (Google Maps)" />
+            android:text="Navigate to Location" />
 
         <Button
             android:id="@+id/btnDeleteMemory"
