@@ -63,6 +63,14 @@
             android:layout_marginTop="8dp"
             android:text="Choose Date" />
 
+        <Button
+            android:id="@+id/btnChooseLocationOnMap"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Choose Location" />
+
         <TextView
             android:id="@+id/tvCoords"
             android:layout_width="match_parent"

@@ -41,6 +41,20 @@ class AddMemoryActivity : AppCompatActivity() {
         }
     }
 
+    private val pickLocationLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK && result.data != null) {
+            lat = result.data!!.getDoubleExtra("EXTRA_LAT", lat)
+            lng = result.data!!.getDoubleExtra("EXTRA_LNG", lng)
+            val pickedName = result.data!!.getStringExtra("EXTRA_LOCATION_NAME") ?: ""
+            tvCoords.text = "Koordinat Dipilih: %.5f, %.5f".format(lat, lng)
+            if (pickedName.isNotEmpty()) {
+                etLocation.setText(pickedName)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_memory)
@@ -99,6 +113,14 @@ class AddMemoryActivity : AppCompatActivity() {
                     finish()
                 }
             }
+        }
+
+        findViewById<Button>(R.id.btnChooseLocationOnMap).setOnClickListener {
+            val intent = Intent(this, PickLocationActivity::class.java).apply {
+                putExtra("INIT_LAT", lat)
+                putExtra("INIT_LNG", lng)
+            }
+            pickLocationLauncher.launch(intent)
         }
     }
 
