@@ -44,6 +44,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:textSize="15dp"
             android:hint="Place Name" />
 
         <EditText
@@ -51,6 +52,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:textSize="15dp"
             android:hint="Region" />
 
         <Button
@@ -76,6 +78,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:hint="Notes"
+            android:textSize="15dp"
             android:minLines="2" />
 
         <Button
