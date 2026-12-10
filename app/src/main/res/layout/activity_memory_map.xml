@@ -15,8 +15,8 @@
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="28dp"
         android:backgroundTint="#0223DC"
-        android:text="Hide Memory"
         android:textColor="#9DF6F6"
+        android:text="Hide Memory"
         android:textStyle="bold" />
 
 </FrameLayout>

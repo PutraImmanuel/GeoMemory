@@ -122,7 +122,7 @@ class PickLocationActivity : AppCompatActivity() {
                     CameraUpdateFactory.newLatLngZoom(LatLng(loc.latitude, loc.longitude), 15.0)
                 )
             } else {
-                Toast.makeText(this, "Sinyal GPS belum tersedia", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "GPS signal not available yet", Toast.LENGTH_SHORT).show()
             }
         }
     }

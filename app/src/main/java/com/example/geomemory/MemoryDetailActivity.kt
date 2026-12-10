@@ -46,7 +46,7 @@ class MemoryDetailActivity : AppCompatActivity() {
                 tvTitle.text = item.title
                 val dateStr = SimpleDateFormat("dd MMMM yyyy", Locale.getDefault()).format(Date(item.eventDateMillis))
                 tvMeta.text = "${item.locationName} • $dateStr\n(${item.latitude}, ${item.longitude})"
-                tvNote.text = item.note.ifEmpty { "Tidak ada catatan." }
+                tvNote.text = item.note.ifEmpty { "No notes" }
             }
         }
 

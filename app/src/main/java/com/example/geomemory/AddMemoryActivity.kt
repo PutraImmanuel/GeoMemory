@@ -48,7 +48,7 @@ class AddMemoryActivity : AppCompatActivity() {
             lat = result.data!!.getDoubleExtra("EXTRA_LAT", lat)
             lng = result.data!!.getDoubleExtra("EXTRA_LNG", lng)
             val pickedName = result.data!!.getStringExtra("EXTRA_LOCATION_NAME") ?: ""
-            tvCoords.text = "Koordinat Dipilih: %.5f, %.5f".format(lat, lng)
+            tvCoords.text = "Coordinate: %.5f, %.5f".format(lat, lng)
             if (pickedName.isNotEmpty()) {
                 etLocation.setText(pickedName)
             }
@@ -81,7 +81,7 @@ class AddMemoryActivity : AppCompatActivity() {
                 cal.set(year, month, day)
                 selectedDateMillis = cal.timeInMillis
                 val fmt = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-                btnPickDate.text = "Tanggal: ${fmt.format(Date(selectedDateMillis))}"
+                btnPickDate.text = "Date: ${fmt.format(Date(selectedDateMillis))}"
             }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
         }
 
@@ -135,7 +135,7 @@ class AddMemoryActivity : AppCompatActivity() {
                     tvCoords.text = "Koordinat Foto (EXIF): %.5f, %.5f".format(lat, lng)
                     reverseGeocode(lat, lng)
                 } else {
-                    Toast.makeText(this, "Foto tanpa GPS, memakai lokasi HP", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "No GPS data in photo. Using current device location", Toast.LENGTH_SHORT).show()
                 }
             }
         } catch (e: Exception) {

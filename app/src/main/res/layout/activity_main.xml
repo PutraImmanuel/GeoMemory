@@ -47,7 +47,7 @@
             android:textStyle="bold"
             android:backgroundTint="#E9CBF5"
             android:textColor="#643775"
-            android:text="Open Map Memory" />
+            android:text="Open Memory Map" />
     </LinearLayout>
 
 </FrameLayout>

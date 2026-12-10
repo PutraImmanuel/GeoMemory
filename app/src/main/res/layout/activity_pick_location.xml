@@ -14,7 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
-        android:background="#FFFFFF"
+        android:background="#E9CBF5"
         android:elevation="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -36,24 +36,25 @@
             android:id="@+id/btnSearchPlace"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:backgroundTint="#643775"
+            android:textColor="#E9CBF5"
             android:text="Search" />
     </LinearLayout>
 
-    <!-- Pin Target di Tengah Layar -->
     <ImageView
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_gravity="center"
         android:contentDescription="Pin Lokasi"
         android:src="@android:drawable/ic_menu_mylocation"
-        app:tint="#D32F2F" />
+        app:tint="#0223DC" />
 
     <!-- Panel Informasi & Konfirmasi di Bawah -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="#FFFFFF"
+        android:background="#F0EFD8"
         android:elevation="8dp"
         android:orientation="vertical"
         android:padding="16dp">
@@ -62,7 +63,7 @@
             android:id="@+id/tvPickedAddress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Move the map to pick the location..."
+            android:text="Move the map to pick the location"
             android:textColor="#111111"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -87,6 +88,7 @@
                 style="?android:attr/buttonBarButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textColor="#643775"
                 android:text="My Location" />
 
             <Button
@@ -95,6 +97,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
+                android:backgroundTint="#D7F5CB"
+                android:textColor="#497537"
                 android:text="Use This Location" />
         </LinearLayout>
     </LinearLayout>
