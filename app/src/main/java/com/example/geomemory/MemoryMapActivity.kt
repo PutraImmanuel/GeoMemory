@@ -2,13 +2,9 @@ package com.example.geomemory
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.example.geomemory.R
-import com.example.geomemory.AppDatabase
-import com.example.geomemory.MemoryEntity
-import com.example.geomemory.PhotoMarkerHelper
+import com.example.geomemory.databinding.ActivityMemoryMapBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -16,11 +12,13 @@ import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.Property
-import org.maplibre.android.style.layers.PropertyFactory.*
+import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
+import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
+import org.maplibre.android.style.layers.PropertyFactory.iconImage
+import org.maplibre.android.style.layers.PropertyFactory.visibility
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
@@ -29,7 +27,7 @@ import org.maplibre.geojson.Point
 
 class MemoryMapActivity : AppCompatActivity() {
 
-    private lateinit var mapView: MapView
+    private lateinit var binding: ActivityMemoryMapBinding
     private lateinit var mapLibreMap: MapLibreMap
     private var isPhotoVisible = true
 
@@ -41,21 +39,19 @@ class MemoryMapActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Wajib dipanggil sebelum setContentView
+        // Wajib dipanggil sebelum ActivityMemoryMapBinding.inflate
         MapLibre.getInstance(this)
-        setContentView(R.layout.activity_memory_map)
+        binding = ActivityMemoryMapBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        mapView = findViewById(R.id.mapView)
-        mapView.onCreate(savedInstanceState)
+        binding.mapView.onCreate(savedInstanceState)
 
-        val btnToggle = findViewById<Button>(R.id.btnTogglePhotos)
-        btnToggle.setOnClickListener {
-            togglePhotoVisibility(btnToggle)
+        binding.btnTogglePhotos.setOnClickListener {
+            togglePhotoVisibility()
         }
 
-        mapView.getMapAsync { map ->
+        binding.mapView.getMapAsync { map ->
             mapLibreMap = map
-            // Fokus awal kamera ke Yogyakarta
             map.cameraPosition = CameraPosition.Builder()
                 .target(LatLng(-7.7956, 110.3695))
                 .zoom(11.0)
@@ -66,7 +62,6 @@ class MemoryMapActivity : AppCompatActivity() {
                 observeMemories(style)
             }
 
-            // Event klik pada pin foto
             map.addOnMapClickListener { latLng ->
                 val screenPoint = map.projection.toScreenLocation(latLng)
                 val features = map.queryRenderedFeatures(screenPoint, LAYER_ID)
@@ -120,7 +115,6 @@ class MemoryMapActivity : AppCompatActivity() {
                     }
                 }
 
-                // Urutan GeoJSON Point: Longitude dulu, baru Latitude
                 val point = Point.fromLngLat(item.longitude, item.latitude)
                 val feature = Feature.fromGeometry(point).apply {
                     addNumberProperty("id", item.id)
@@ -134,23 +128,23 @@ class MemoryMapActivity : AppCompatActivity() {
         source?.setGeoJson(FeatureCollection.fromFeatures(features))
     }
 
-    private fun togglePhotoVisibility(button: Button) {
+    private fun togglePhotoVisibility() {
         mapLibreMap.getStyle { style ->
             val layer = style.getLayer(LAYER_ID) ?: return@getStyle
             isPhotoVisible = !isPhotoVisible
             layer.setProperties(
                 visibility(if (isPhotoVisible) Property.VISIBLE else Property.NONE)
             )
-            button.text = if (isPhotoVisible) "Hide Memories" else "Show Memories"
+            binding.btnTogglePhotos.text =
+                if (isPhotoVisible) "Hide Memories" else "Show Memories"
         }
     }
 
-    // Lifecycle MapView wajib diteruskan
-    override fun onStart() { super.onStart(); mapView.onStart() }
-    override fun onResume() { super.onResume(); mapView.onResume() }
-    override fun onPause() { super.onPause(); mapView.onPause() }
-    override fun onStop() { super.onStop(); mapView.onStop() }
-    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); mapView.onSaveInstanceState(outState) }
-    override fun onLowMemory() { super.onLowMemory(); mapView.onLowMemory() }
-    override fun onDestroy() { super.onDestroy(); mapView.onDestroy() }
+    override fun onStart() { super.onStart(); binding.mapView.onStart() }
+    override fun onResume() { super.onResume(); binding.mapView.onResume() }
+    override fun onPause() { super.onPause(); binding.mapView.onPause() }
+    override fun onStop() { super.onStop(); binding.mapView.onStop() }
+    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); binding.mapView.onSaveInstanceState(outState) }
+    override fun onLowMemory() { super.onLowMemory(); binding.mapView.onLowMemory() }
+    override fun onDestroy() { super.onDestroy(); binding.mapView.onDestroy() }
 }

@@ -8,13 +8,11 @@ import android.location.Geocoder
 import android.location.LocationManager
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
-import android.widget.Button
-import android.widget.EditText
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.geomemory.databinding.ActivityPickLocationBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -26,7 +24,6 @@ import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import java.net.HttpURLConnection
 import java.net.URL
@@ -35,10 +32,8 @@ import java.util.Locale
 
 class PickLocationActivity : AppCompatActivity() {
 
-    private lateinit var mapView: MapView
+    private lateinit var binding: ActivityPickLocationBinding
     private lateinit var mapLibreMap: MapLibreMap
-    private lateinit var tvPickedAddress: TextView
-    private lateinit var tvPickedCoords: TextView
 
     private var selectedLat: Double = -7.7956
     private var selectedLng: Double = 110.3695
@@ -52,22 +47,15 @@ class PickLocationActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(this)
-        setContentView(R.layout.activity_pick_location)
+        binding = ActivityPickLocationBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         selectedLat = intent.getDoubleExtra("INIT_LAT", -7.7956)
         selectedLng = intent.getDoubleExtra("INIT_LNG", 110.3695)
 
-        mapView = findViewById(R.id.pickMapView)
-        mapView.onCreate(savedInstanceState)
+        binding.pickMapView.onCreate(savedInstanceState)
 
-        tvPickedAddress = findViewById(R.id.tvPickedAddress)
-        tvPickedCoords = findViewById(R.id.tvPickedCoords)
-        val etSearch = findViewById<EditText>(R.id.etSearchPlace)
-        val btnSearch = findViewById<Button>(R.id.btnSearchPlace)
-        val btnMyLoc = findViewById<Button>(R.id.btnMyLocation)
-        val btnConfirm = findViewById<Button>(R.id.btnConfirmLocation)
-
-        mapView.getMapAsync { map ->
+        binding.pickMapView.getMapAsync { map ->
             mapLibreMap = map
             map.cameraPosition = CameraPosition.Builder()
                 .target(LatLng(selectedLat, selectedLng))
@@ -76,32 +64,31 @@ class PickLocationActivity : AppCompatActivity() {
 
             map.setStyle(Style.Builder().fromUri(STYLE_URL))
 
-            // Baca koordinat tengah setiap kali peta berhenti digeser
             map.addOnCameraIdleListener {
                 val target = map.cameraPosition.target ?: return@addOnCameraIdleListener
                 selectedLat = target.latitude
                 selectedLng = target.longitude
-                tvPickedCoords.text = "Koordinat: %.5f, %.5f".format(selectedLat, selectedLng)
+                binding.tvPickedCoords.text = "Koordinat: %.5f, %.5f".format(selectedLat, selectedLng)
                 updateAddressFromCoords(selectedLat, selectedLng)
             }
         }
 
-        btnSearch.setOnClickListener {
-            val query = etSearch.text.toString().trim()
+        binding.btnSearchPlace.setOnClickListener {
+            val query = binding.etSearchPlace.text.toString().trim()
             if (query.isNotEmpty()) searchPlace(query)
         }
 
-        etSearch.setOnEditorActionListener { _, actionId, _ ->
+        binding.etSearchPlace.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                val query = etSearch.text.toString().trim()
+                val query = binding.etSearchPlace.text.toString().trim()
                 if (query.isNotEmpty()) searchPlace(query)
                 true
             } else false
         }
 
-        btnMyLoc.setOnClickListener { moveToCurrentGps() }
+        binding.btnMyLocation.setOnClickListener { moveToCurrentGps() }
 
-        btnConfirm.setOnClickListener {
+        binding.btnConfirmLocation.setOnClickListener {
             val result = Intent().apply {
                 putExtra("EXTRA_LAT", selectedLat)
                 putExtra("EXTRA_LNG", selectedLng)
@@ -122,7 +109,7 @@ class PickLocationActivity : AppCompatActivity() {
                     CameraUpdateFactory.newLatLngZoom(LatLng(loc.latitude, loc.longitude), 15.0)
                 )
             } else {
-                Toast.makeText(this, "GPS signal not available yet", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Sinyal GPS belum tersedia", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -208,17 +195,17 @@ class PickLocationActivity : AppCompatActivity() {
             }
 
             withContext(Dispatchers.Main) {
-                selectedLocationName = areaName?.ifBlank { "Lokasi Terpilih" } ?: "Lokasi Terpilih"
-                tvPickedAddress.text = selectedLocationName
+                selectedLocationName = areaName?.ifBlank { "Lokasi Terpilih" } ?: "Location set"
+                binding.tvPickedAddress.text = selectedLocationName
             }
         }
     }
 
-    override fun onStart() { super.onStart(); mapView.onStart() }
-    override fun onResume() { super.onResume(); mapView.onResume() }
-    override fun onPause() { super.onPause(); mapView.onPause() }
-    override fun onStop() { super.onStop(); mapView.onStop() }
-    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); mapView.onSaveInstanceState(outState) }
-    override fun onLowMemory() { super.onLowMemory(); mapView.onLowMemory() }
-    override fun onDestroy() { super.onDestroy(); mapView.onDestroy() }
+    override fun onStart() { super.onStart(); binding.pickMapView.onStart() }
+    override fun onResume() { super.onResume(); binding.pickMapView.onResume() }
+    override fun onPause() { super.onPause(); binding.pickMapView.onPause() }
+    override fun onStop() { super.onStop(); binding.pickMapView.onStop() }
+    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); binding.pickMapView.onSaveInstanceState(outState) }
+    override fun onLowMemory() { super.onLowMemory(); binding.pickMapView.onLowMemory() }
+    override fun onDestroy() { super.onDestroy(); binding.pickMapView.onDestroy() }
 }

@@ -10,33 +10,34 @@ import android.location.LocationManager
 import android.media.ExifInterface
 import android.net.Uri
 import android.os.Bundle
-import android.widget.*
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.geomemory.databinding.ActivityAddMemoryBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class AddMemoryActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityAddMemoryBinding
 
     private var selectedPhotoUri: Uri? = null
     private var selectedDateMillis: Long = System.currentTimeMillis()
     private var lat: Double = -7.7956
     private var lng: Double = 110.3695
 
-    private lateinit var ivPreview: ImageView
-    private lateinit var tvCoords: TextView
-    private lateinit var etLocation: EditText
-
     private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             selectedPhotoUri = uri
-            ivPreview.setImageURI(uri)
+            binding.ivPreview.setImageURI(uri)
             extractGpsFromPhoto(uri)
         }
     }
@@ -48,51 +49,50 @@ class AddMemoryActivity : AppCompatActivity() {
             lat = result.data!!.getDoubleExtra("EXTRA_LAT", lat)
             lng = result.data!!.getDoubleExtra("EXTRA_LNG", lng)
             val pickedName = result.data!!.getStringExtra("EXTRA_LOCATION_NAME") ?: ""
-            tvCoords.text = "Coordinate: %.5f, %.5f".format(lat, lng)
+            binding.tvCoords.text = "Coordinate: %.5f, %.5f".format(lat, lng)
             if (pickedName.isNotEmpty()) {
-                etLocation.setText(pickedName)
+                binding.etLocation.setText(pickedName)
             }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_add_memory)
-
-        ivPreview = findViewById(R.id.ivPreview)
-        tvCoords = findViewById(R.id.tvCoords)
-        etLocation = findViewById(R.id.etLocation)
-
-        val btnPickPhoto = findViewById<Button>(R.id.btnPickPhoto)
-        val btnPickDate = findViewById<Button>(R.id.btnPickDate)
-        val btnSave = findViewById<Button>(R.id.btnSaveMemory)
-        val etTitle = findViewById<EditText>(R.id.etTitle)
-        val etNote = findViewById<EditText>(R.id.etNote)
+        binding = ActivityAddMemoryBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         getCurrentGpsFallback()
 
-        btnPickPhoto.setOnClickListener {
+        binding.btnPickPhoto.setOnClickListener {
             pickImageLauncher.launch(arrayOf("image/*"))
         }
 
-        btnPickDate.setOnClickListener {
+        binding.btnChooseLocationOnMap.setOnClickListener {
+            val intent = Intent(this, PickLocationActivity::class.java).apply {
+                putExtra("INIT_LAT", lat)
+                putExtra("INIT_LNG", lng)
+            }
+            pickLocationLauncher.launch(intent)
+        }
+
+        binding.btnPickDate.setOnClickListener {
             val cal = Calendar.getInstance().apply { timeInMillis = selectedDateMillis }
             DatePickerDialog(this, { _, year, month, day ->
                 cal.set(year, month, day)
                 selectedDateMillis = cal.timeInMillis
                 val fmt = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-                btnPickDate.text = "Date: ${fmt.format(Date(selectedDateMillis))}"
+                binding.btnPickDate.text = "Date: ${fmt.format(Date(selectedDateMillis))}"
             }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
         }
 
-        btnSave.setOnClickListener {
-            val title = etTitle.text.toString().trim()
-            val locName = etLocation.text.toString().trim().ifEmpty { "Yogyakarta" }
-            val note = etNote.text.toString().trim()
+        binding.btnSaveMemory.setOnClickListener {
+            val title = binding.etTitle.text.toString().trim()
+            val locName = binding.etLocation.text.toString().trim().ifEmpty { "Yogyakarta" }
+            val note = binding.etNote.text.toString().trim()
             val uriStr = selectedPhotoUri?.toString()
 
             if (title.isEmpty() || uriStr == null) {
-                Toast.makeText(this, "Choose photos & date!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Choose Photo & Date!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -109,18 +109,10 @@ class AddMemoryActivity : AppCompatActivity() {
             lifecycleScope.launch(Dispatchers.IO) {
                 AppDatabase.getInstance(this@AddMemoryActivity).memoryDao().insertMemory(memory)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@AddMemoryActivity, "Memory added!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@AddMemoryActivity, "Memory Added", Toast.LENGTH_SHORT).show()
                     finish()
                 }
             }
-        }
-
-        findViewById<Button>(R.id.btnChooseLocationOnMap).setOnClickListener {
-            val intent = Intent(this, PickLocationActivity::class.java).apply {
-                putExtra("INIT_LAT", lat)
-                putExtra("INIT_LNG", lng)
-            }
-            pickLocationLauncher.launch(intent)
         }
     }
 
@@ -132,10 +124,10 @@ class AddMemoryActivity : AppCompatActivity() {
                 if (exif.getLatLong(latLong)) {
                     lat = latLong[0].toDouble()
                     lng = latLong[1].toDouble()
-                    tvCoords.text = "Koordinat Foto (EXIF): %.5f, %.5f".format(lat, lng)
+                    binding.tvCoords.text = "Koordinat Foto (EXIF): %.5f, %.5f".format(lat, lng)
                     reverseGeocode(lat, lng)
                 } else {
-                    Toast.makeText(this, "No GPS data in photo. Using current device location", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "No GPS datain photo. Using current device location", Toast.LENGTH_SHORT).show()
                 }
             }
         } catch (e: Exception) {
@@ -151,7 +143,7 @@ class AddMemoryActivity : AppCompatActivity() {
             if (loc != null) {
                 lat = loc.latitude
                 lng = loc.longitude
-                tvCoords.text = "Koordinat GPS HP: %.5f, %.5f".format(lat, lng)
+                binding.tvCoords.text = "Device Coordinate: %.5f, %.5f".format(lat, lng)
                 reverseGeocode(lat, lng)
             }
         }
@@ -164,7 +156,7 @@ class AddMemoryActivity : AppCompatActivity() {
             val list = geocoder.getFromLocation(latitude, longitude, 1)
             if (!list.isNullOrEmpty()) {
                 val area = list[0].subAdminArea ?: list[0].locality ?: "Yogyakarta"
-                etLocation.setText(area)
+                binding.etLocation.setText(area)
             }
         } catch (_: Exception) { }
     }

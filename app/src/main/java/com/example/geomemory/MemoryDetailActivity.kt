@@ -3,36 +3,29 @@ package com.example.geomemory
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.widget.Button
-import android.widget.ImageView
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.geomemory.databinding.ActivityMemoryDetailBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
 class MemoryDetailActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityMemoryDetailBinding
     private var currentMemory: MemoryEntity? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_memory_detail)
+        binding = ActivityMemoryDetailBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         val memoryId = intent.getIntExtra("MEMORY_ID", -1)
         if (memoryId == -1) { finish(); return }
-
-        val ivPhoto = findViewById<ImageView>(R.id.ivDetailPhoto)
-        val tvDays = findViewById<TextView>(R.id.tvDetailDays)
-        val tvTitle = findViewById<TextView>(R.id.tvDetailTitle)
-        val tvMeta = findViewById<TextView>(R.id.tvDetailMeta)
-        val tvNote = findViewById<TextView>(R.id.tvDetailNote)
-        val btnNavigate = findViewById<Button>(R.id.btnNavigate)
-        val btnDelete = findViewById<Button>(R.id.btnDeleteMemory)
 
         val dao = AppDatabase.getInstance(this).memoryDao()
 
@@ -41,22 +34,23 @@ class MemoryDetailActivity : AppCompatActivity() {
             withContext(Dispatchers.Main) {
                 if (item == null) { finish(); return@withContext }
                 currentMemory = item
-                ivPhoto.setImageURI(Uri.parse(item.photoUri))
-                tvDays.text = "${item.getDaysSince()} Days Since"
-                tvTitle.text = item.title
+                binding.ivDetailPhoto.setImageURI(Uri.parse(item.photoUri))
+                binding.tvDetailDays.text = "${item.getDaysSince()} Days Since"
+                binding.tvDetailTitle.text = item.title
                 val dateStr = SimpleDateFormat("dd MMMM yyyy", Locale.getDefault()).format(Date(item.eventDateMillis))
-                tvMeta.text = "${item.locationName} • $dateStr\n(${item.latitude}, ${item.longitude})"
-                tvNote.text = item.note.ifEmpty { "No notes" }
+                val coordStr = String.format(Locale.US, "(%.5f, %.5f)", item.latitude, item.longitude)
+                binding.tvDetailMeta.text = "${item.locationName}\n$dateStr\n$coordStr"
+                binding.tvDetailNote.text = item.note.ifEmpty { "Tidak ada catatan." }
             }
         }
 
-        btnNavigate.setOnClickListener {
+        binding.btnNavigate.setOnClickListener {
             val m = currentMemory ?: return@setOnClickListener
             val uri = Uri.parse("geo:${m.latitude},${m.longitude}?q=${m.latitude},${m.longitude}(${Uri.encode(m.title)})")
             startActivity(Intent(Intent.ACTION_VIEW, uri))
         }
 
-        btnDelete.setOnClickListener {
+        binding.btnDeleteMemory.setOnClickListener {
             val m = currentMemory ?: return@setOnClickListener
             lifecycleScope.launch(Dispatchers.IO) {
                 dao.deleteMemory(m)
