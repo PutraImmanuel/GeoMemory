@@ -39,7 +39,7 @@ class MemoryMapActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Wajib dipanggil sebelum ActivityMemoryMapBinding.inflate
+        // Inisialisasi instance MapLibre
         MapLibre.getInstance(this)
         binding = ActivityMemoryMapBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -50,6 +50,7 @@ class MemoryMapActivity : AppCompatActivity() {
             togglePhotoVisibility()
         }
 
+        //Menyiapkan peta secara asinkron setelah MapView siap
         binding.mapView.getMapAsync { map ->
             mapLibreMap = map
             map.cameraPosition = CameraPosition.Builder()
@@ -88,7 +89,9 @@ class MemoryMapActivity : AppCompatActivity() {
         style.addLayer(symbolLayer)
     }
 
-    private fun observeMemories(style: Style) {
+
+    //Database reaktif
+    private fun observeMemories(style: Style) { //mendengarkan flow dari
         val dao = AppDatabase.getInstance(this).memoryDao()
         lifecycleScope.launch {
             dao.getAllMemories().collect { memories ->
@@ -128,6 +131,7 @@ class MemoryMapActivity : AppCompatActivity() {
         source?.setGeoJson(FeatureCollection.fromFeatures(features))
     }
 
+    //Mengatur visibilitas marker
     private fun togglePhotoVisibility() {
         mapLibreMap.getStyle { style ->
             val layer = style.getLayer(LAYER_ID) ?: return@getStyle
